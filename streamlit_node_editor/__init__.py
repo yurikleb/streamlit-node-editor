@@ -81,6 +81,7 @@ def st_node_editor(node_defs, initial_nodes=None, initial_connections=None,
                                "toNode":   str, "toPort":   int},
                     ...
                 ],
+                "selectedNodeId": str | None,
             }
 
         Returns None before any interaction.

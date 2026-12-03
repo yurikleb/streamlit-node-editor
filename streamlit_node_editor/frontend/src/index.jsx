@@ -251,9 +251,10 @@ export default function NodeEditor() {
       Streamlit.setComponentValue({
         nodes: nodes.map(n => ({ id: n.id, type: n.type, x: n.x, y: n.y, params: n.params })),
         connections,
+        selectedNodeId: selected,
       });
     }
-  }, [nodes, connections]);
+  }, [nodes, connections, selected]);
 
   useEffect(() => { Streamlit.setFrameHeight(); });
 

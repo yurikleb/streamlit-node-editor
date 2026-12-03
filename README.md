@@ -165,7 +165,8 @@ Returns a `dict` with the full graph state after any interaction, or `None` befo
             "toPort":   int,   # input port index (0-based)
         },
         ...
-    ]
+    ],
+    "selectedNodeId": str | None,  # currently selected node ID
 }
 ```
 
