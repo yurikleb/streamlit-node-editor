@@ -1,8 +1,8 @@
 ### ☝️ NOTE:
-This is a forked and modified version of the "streamlit-node-editor" library, adjusted for the [Y.Ikeuchi Lab](https://www.bmce.iis.u-tokyo.ac.jp/) data analysis pipeline frontend.
+This is a forked and modified version of the "streamlit-node-editor" library, adapted for the [Y.Ikeuchi Lab](https://www.bmce.iis.u-tokyo.ac.jp/) data analysis pipeline frontend.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RhythrosaLabs/streamlit-node-editor/main/assets/screenshot.svg" width="800" alt="streamlit-node-editor screenshot" />
+  <img src="Screenshot_v2.png/" width="800" alt="streamlit-node-editor screenshot" />
 </p>
 
 <h1 align="center">streamlit-node-editor</h1>
