@@ -156,7 +156,18 @@ function GraphNode({ node, selected, wiring, onSelect, onDragStart,
                     minWidth: 52, textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     {param.label}
                   </label>
-                  {param.type === "select" ? (
+                  {param.type === "boolean" ? (
+                    <input
+                      type="checkbox"
+                      checked={Boolean(node.params[param.key])}
+                      onChange={e => {
+                        e.stopPropagation();
+                        onParamChange(node.id, param.key, e.target.checked);
+                      }}
+                      onClick={e => e.stopPropagation()}
+                      style={{ width: 14, height: 14, accentColor: "#818cf8" }}
+                    />
+                  ) : param.type === "select" ? (
                     <select
                       value={node.params[param.key] ?? ""}
                       onChange={e => {

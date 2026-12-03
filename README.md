@@ -31,7 +31,7 @@ This is a forked and modified version of the "streamlit-node-editor" library, ad
 - **Animated wires** — smooth bezier curves with flowing-dot animation connect ports visually
 
 ### Node Interaction
-- **Inline parameters** — select dropdowns, number inputs, text inputs, and textareas rendered inside each node body
+- **Inline parameters** — checkboxes, select dropdowns, number inputs, text inputs, and textareas rendered inside each node body
 - **Drag to move** — reposition nodes freely on the canvas
 - **Collapse nodes** — minimize nodes to save canvas space while preserving connections
 - **Delete / Backspace** — removes the selected node and all its connections
@@ -188,7 +188,7 @@ Returns a `dict` with the full graph state after any interaction, or `None` befo
         {
             "key":     str,          # parameter key (returned in node params)
             "label":   str,          # display label inside the node
-            "type":    str,          # "int" | "float" | "string" | "select" | "textarea"
+            "type":    str,          # "int" | "float" | "string" | "select" | "textarea" | "boolean"
             "default": any,          # optional default value
             "options": list[str],    # required when type == "select"
         }

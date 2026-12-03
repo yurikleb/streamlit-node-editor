@@ -41,7 +41,7 @@ def st_node_editor(node_defs, initial_nodes=None, initial_connections=None,
                     {
                         "key":      str,
                         "label":    str,
-                        "type":     str,          # "int" | "float" | "string" | "select" | "textarea"
+                        "type":     str,          # "int" | "float" | "string" | "select" | "textarea" | "boolean"
                         "default":  any,          # optional default value
                         "options":  list[str],    # required for type="select"
                     }
