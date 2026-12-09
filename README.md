@@ -31,7 +31,7 @@ This is a forked and modified version of the "streamlit-node-editor" library, ad
 - **Animated wires** — smooth bezier curves with flowing-dot animation connect ports visually
 
 ### Node Interaction
-- **Inline parameters** — checkboxes, select dropdowns, number inputs, text inputs, and textareas rendered inside each node body
+- **Inline parameters** — file pickers, checkboxes, select dropdowns, number inputs, text inputs, and textareas rendered inside each node body
 - **Drag to move** — reposition nodes freely on the canvas
 - **Collapse nodes** — minimize nodes to save canvas space while preserving connections
 - **Delete / Backspace** — removes the selected node and all its connections
@@ -56,8 +56,18 @@ This is a forked and modified version of the "streamlit-node-editor" library, ad
 
 ## Installation
 
+Using `uv` with this fork:
+
 ```bash
-pip install streamlit-node-editor
+uv add "streamlit-node-editor @ git+https://github.com/yurikleb/streamlit-node-editor.git@main"
+uv sync
+```
+
+For a local editable checkout while developing the library:
+
+```bash
+uv add --editable ../streamlit-node-editor
+uv sync
 ```
 
 ## Quick Start — Data Pipeline Builder
@@ -73,8 +83,9 @@ NODE_DEFS = {
         "inputs": [],
         "outputs": [{"name": "dataframe", "type": "DATAFRAME"}],
         "params": [
-            {"key": "path", "label": "File path", "type": "string", "default": "data.csv"},
+            {"key": "path", "label": "File", "type": "file", "accept": ".csv"},
             {"key": "sep",  "label": "Separator", "type": "string", "default": ","},
+            {"key": "header", "label": "Header row", "type": "boolean", "default": True},
         ],
     },
     "Filter Rows": {
@@ -115,6 +126,13 @@ if graph:
     st.subheader("Graph state")
     st.json(graph)
 ```
+
+The `boolean` parameter is rendered as a checkbox. The `file` parameter opens
+the browser's file picker and returns file metadata plus a base64 `dataUrl`;
+browser security prevents the component from receiving the original local
+filesystem path. For large recordings, prefer `st.file_uploader` and pass a
+server-side path or identifier into the node graph instead of embedding the
+file contents in graph state.
 
 ## API Reference
 
@@ -188,13 +206,19 @@ Returns a `dict` with the full graph state after any interaction, or `None` befo
         {
             "key":     str,          # parameter key (returned in node params)
             "label":   str,          # display label inside the node
-            "type":    str,          # "int" | "float" | "string" | "select" | "textarea" | "boolean"
+            "type":    str,          # "int" | "float" | "string" | "select" | "textarea" | "boolean" | "file"
             "default": any,          # optional default value
             "options": list[str],    # required when type == "select"
+            "accept":  str,          # optional file filter for type == "file"
         }
     ],
 }
 ```
+
+For `type="file"`, browsers do not expose the selected file's local filesystem
+path. The returned parameter value is an object containing `name`, `type`,
+`size`, `lastModified`, and a base64 `dataUrl`. Decode the `dataUrl` in Python
+if the pipeline needs a temporary local file.
 
 #### Built-in Port Types
 

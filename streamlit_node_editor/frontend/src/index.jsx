@@ -60,7 +60,8 @@ function wirePath(x1, y1, x2, y2) {
 
 // ── Node component ─────────────────────────────────────────────────────────────
 function GraphNode({ node, selected, wiring, onSelect, onDragStart,
-  onPortMouseDown, onPortMouseUp, connections, nodeDefs, onParamChange }) {
+  onPortMouseDown, onPortMouseUp, connections, nodeDefs, onParamChange,
+  onParamBlur, onToggleCollapse }) {
   const def = nodeDefs[node.type] || { inputs: [], outputs: [], params: [], headerColor: "#71717a" };
   const h = nodeHeight(node, nodeDefs);
 
@@ -94,7 +95,11 @@ function GraphNode({ node, selected, wiring, onSelect, onDragStart,
       {/* Collapse toggle */}
       <text x={node.width - 16} y={21} fontFamily="monospace" fontSize={12}
         fill="rgba(0,0,0,0.6)" style={{ cursor: "pointer", userSelect: "none" }}
-        onMouseDown={e => { e.stopPropagation(); }}>
+        onMouseDown={e => { e.stopPropagation(); }}
+        onClick={e => {
+          e.stopPropagation();
+          onToggleCollapse(node.id);
+        }}>
         {node.collapsed ? "+" : "−"}
       </text>
 
@@ -156,7 +161,28 @@ function GraphNode({ node, selected, wiring, onSelect, onDragStart,
                     minWidth: 52, textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     {param.label}
                   </label>
-                  {param.type === "boolean" ? (
+                  {param.type === "file" ? (
+                    <input
+                      type="file"
+                      accept={param.accept}
+                      onChange={e => {
+                        e.stopPropagation();
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => onParamChange(node.id, param.key, {
+                          name: file.name,
+                          type: file.type,
+                          size: file.size,
+                          lastModified: file.lastModified,
+                          dataUrl: reader.result,
+                        });
+                        reader.readAsDataURL(file);
+                      }}
+                      onClick={e => e.stopPropagation()}
+                      style={{ flex: 1, minWidth: 0, color: "#94a3b8", fontSize: 9 }}
+                    />
+                  ) : param.type === "boolean" ? (
                     <input
                       type="checkbox"
                       checked={Boolean(node.params[param.key])}
@@ -182,14 +208,23 @@ function GraphNode({ node, selected, wiring, onSelect, onDragStart,
                     </select>
                   ) : param.type === "textarea" ? (
                     <textarea rows={2}
-                      defaultValue={node.params[param.key] ?? ""}
+                      value={node.params[param.key] ?? ""}
+                      onChange={e => {
+                        e.stopPropagation();
+                        onParamChange(node.id, param.key, e.target.value);
+                      }}
                       onClick={e => e.stopPropagation()}
                       style={{ flex: 1, background: "#0f0f1a", border: "1px solid rgba(255,255,255,0.1)",
                         borderRadius: 4, color: "#e2e8f0", fontFamily: "'Fira Code', monospace",
                         fontSize: 10, padding: "2px 4px", outline: "none", resize: "none" }} />
                   ) : (
                     <input type={param.type === "float" || param.type === "int" ? "number" : "text"}
-                      defaultValue={node.params[param.key] ?? ""}
+                      value={node.params[param.key] ?? ""}
+                      onChange={e => {
+                        e.stopPropagation();
+                        onParamChange(node.id, param.key, e.target.value);
+                      }}
+                      onBlur={e => onParamBlur(node, param, e.target.value)}
                       step={param.type === "float" ? 0.1 : 1}
                       onClick={e => e.stopPropagation()}
                       style={{ flex: 1, background: "#0f0f1a", border: "1px solid rgba(255,255,255,0.1)",
@@ -399,6 +434,19 @@ export default function NodeEditor() {
     ));
   }, []);
 
+  const handleParamBlur = useCallback((node, param, value) => {
+    if ((param.type !== "int" && param.type !== "float") || value === "") return;
+    const parsed = param.type === "int" ? Number.parseInt(value, 10) : Number.parseFloat(value);
+    if (Number.isFinite(parsed)) handleParamChange(node.id, param.key, parsed);
+  }, [handleParamChange]);
+
+  const handleToggleCollapse = useCallback((nodeId) => {
+    setNodes(ns => ns.map(n => n.id === nodeId
+      ? { ...n, collapsed: !n.collapsed }
+      : n
+    ));
+  }, []);
+
   // ── Delete selected node ──────────────────────────────────────────────────
   useEffect(() => {
     const handler = (e) => {
@@ -590,6 +638,8 @@ export default function NodeEditor() {
                 connections={connections}
                 nodeDefs={nodeDefs}
                 onParamChange={handleParamChange}
+                onParamBlur={handleParamBlur}
+                onToggleCollapse={handleToggleCollapse}
                 onSelect={setSelected}
                 onDragStart={handleNodeDragStart}
                 onPortMouseDown={handlePortMouseDown}

@@ -41,9 +41,10 @@ def st_node_editor(node_defs, initial_nodes=None, initial_connections=None,
                     {
                         "key":      str,
                         "label":    str,
-                        "type":     str,          # "int" | "float" | "string" | "select" | "textarea" | "boolean"
+                        "type":     str,          # "int" | "float" | "string" | "select" | "textarea" | "boolean" | "file"
                         "default":  any,          # optional default value
                         "options":  list[str],    # required for type="select"
+                        "accept":   str,          # optional file filter for type="file"
                     }
                 ],
             }
