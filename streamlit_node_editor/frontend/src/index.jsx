@@ -377,6 +377,7 @@ export default function NodeEditor() {
   // ── Zoom ──────────────────────────────────────────────────────────────────
   const handleWheel = useCallback((e) => {
     e.preventDefault();
+    e.stopPropagation();
     const delta = e.deltaY > 0 ? 0.9 : 1.1;
     setZoom(z => Math.max(0.2, Math.min(3, z * delta)));
   }, []);
@@ -501,6 +502,7 @@ export default function NodeEditor() {
       `}</style>
 
       <div style={{ width: "100vw", height: "100vh", background: "#080810", overflow: "hidden",
+        overscrollBehavior: "none",
         fontFamily: "'Fira Code', monospace", position: "relative", userSelect: "none" }}>
 
         {/* ── Toolbar ───────────────────────────────────────────────────── */}
